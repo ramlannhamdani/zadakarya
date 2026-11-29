@@ -58,7 +58,7 @@
     @yield('schema')
     @stack('head')
 </head>
-<body class="flex min-h-screen flex-col bg-white">
+<body class="flex min-h-screen flex-col bg-white" data-public-site>
 
 {{-- Navbar --}}
 @php
@@ -203,8 +203,9 @@
                 </a>
             </div>
         </div>
-        <div class="mt-12 border-t border-white/10 pt-6 text-center text-xs text-white/50">
-            &copy; {{ date('Y') }} {{ $siteName }}. Seluruh hak cipta dilindungi.
+        <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-white/50 sm:flex-row sm:text-left">
+            <p>&copy; {{ date('Y') }} {{ $siteName }}. Seluruh hak cipta dilindungi.</p>
+            <p id="site-credit" class="shrink-0">Website oleh <a href="https://snada.id/" target="_blank" rel="noopener noreferrer" class="font-semibold text-white/80 underline decoration-white/30 underline-offset-4 transition hover:text-white">snada.id</a></p>
         </div>
     </div>
 </footer>

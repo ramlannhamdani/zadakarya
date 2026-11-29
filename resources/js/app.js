@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { initCreditGuard } from './credit-guard';
 
 window.Alpine = Alpine;
 
@@ -214,3 +215,9 @@ Alpine.data('copyText', (value) => ({
 }));
 
 Alpine.start();
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCreditGuard, { once: true });
+} else {
+    initCreditGuard();
+}
