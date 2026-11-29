@@ -71,6 +71,23 @@
     display: none;
 }
 
+/* Gerak logo terpisah dari kartu agar nama klien tetap tenang dan terbaca. */
+@media (prefers-reduced-motion: no-preference) {
+    .client-logo-image {
+        transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .client-logo-card:focus-within .client-logo-image {
+        transform: translateY(-3px) scale(1.04);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .client-logo-card:hover .client-logo-image {
+        transform: translateY(-3px) scale(1.04);
+    }
+}
+
 /* Rich-text article content */
 .prose-zada {
     @apply text-[0.975rem] leading-relaxed text-neutral-700;
