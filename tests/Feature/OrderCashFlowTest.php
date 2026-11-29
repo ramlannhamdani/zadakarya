@@ -74,8 +74,8 @@ class OrderCashFlowTest extends TestCase
 
         $meta = $order->cash_status_meta;
         $this->assertSame('deficit', $meta['status']);
-        $this->assertSame('Nombok Kas Rp 1.000.000', $meta['label']);
-        $this->assertSame('Nombok Rp 1.000.000', $meta['short_label']);
+        $this->assertSame('Kekurangan Pembayaran vs HPP Rp 1.000.000', $meta['label']);
+        $this->assertSame('Kekurangan Rp 1.000.000', $meta['short_label']);
     }
 
     public function test_order_settlement_recovers_cash_advance_and_surplus(): void
@@ -206,6 +206,11 @@ class OrderCashFlowTest extends TestCase
             'recorded_by' => $this->admin->id,
         ]);
 
+        foreach ([[$order1, 1000000], [$order2, 3000000]] as [$order, $dp]) {
+            $order->payments()->create(['amount' => $dp, 'type' => Payment::TYPE_DP, 'payment_date' => today(), 'method' => 'cash']);
+            $order->refreshPaymentStatus();
+        }
+
         $response = $this->actingAs($this->admin)->get(route('admin.orders.index', ['cash_status' => 'deficit']));
 
         $response->assertOk();
@@ -244,7 +249,7 @@ class OrderCashFlowTest extends TestCase
         // Test Dashboard
         $dashResponse = $this->actingAs($this->admin)->get(route('admin.dashboard'));
         $dashResponse->assertOk();
-        $dashResponse->assertSee('Talangan Kas (Nombok)');
+        $dashResponse->assertSee('Realisasi DP vs HPP');
         $dashResponse->assertSee('1.000.000'); // 2.5jt - 1.5jt = 1jt
 
         // Test GoogleSheetService

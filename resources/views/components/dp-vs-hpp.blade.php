@@ -16,6 +16,6 @@
     @elseif($isPaid)
         ({{ match ($position <=> 0) { -1 => 'Defisit Kas', 1 => 'Surplus Kas', 0 => 'Impas Kas' } }})
     @else
-        ({{ $position < 0 ? ($order->is_cash_deficit ? 'Nombok' : 'DP Kurang') : ($position > 0 ? ($order->total_cost > 0 ? 'Aman DP' : 'DP Siap') : 'Impas DP') }})
+        ({{ $position < 0 ? 'DP Kurang' : ($position > 0 ? ($order->total_cost > 0 ? 'Aman DP' : 'DP Siap') : 'Impas DP') }})
     @endif
 </span>

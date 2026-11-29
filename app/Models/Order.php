@@ -256,7 +256,7 @@ class Order extends Model
         return (int) ($this->amount_paid - $this->total_cost);
     }
 
-    /** Realisasi DP terhadap HPP (Positif = surplus/aman DP, Negatif = minus/nombok kas). */
+    /** Realisasi DP terhadap HPP (Positif = surplus/aman DP, Negatif = DP kurang). */
     public function getDpVsHppAttribute(): int
     {
         return $this->dp_paid - $this->total_cost;
@@ -287,7 +287,7 @@ class Order extends Model
         return max(0, $this->amount_paid - $this->total_cost);
     }
 
-    /** Apakah pesanan aktif ini sedang menombok uang kas kantor sebelum pelunasan. */
+    /** Apakah pesanan aktif ini memerlukan talangan kas kantor sebelum pelunasan. */
     public function getIsCashDeficitAttribute(): bool
     {
         return $this->status === 'active'
@@ -325,8 +325,8 @@ class Order extends Model
         if ($this->cash_deficit > 0) {
             return [
                 'status' => 'deficit',
-                'label' => 'Nombok Kas '.rupiah($this->cash_deficit),
-                'short_label' => 'Nombok '.rupiah($this->cash_deficit),
+                'label' => 'Kekurangan Pembayaran vs HPP '.rupiah($this->cash_deficit),
+                'short_label' => 'Kekurangan '.rupiah($this->cash_deficit),
                 'badge' => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
                 'color' => 'text-rose-600 dark:text-rose-400',
                 'icon' => 'alert-triangle',

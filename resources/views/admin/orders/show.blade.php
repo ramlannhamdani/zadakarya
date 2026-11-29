@@ -262,7 +262,7 @@
                             @if($order->is_cash_deficit)
                                 <div class="flex justify-between gap-4 border-t border-line pt-2 text-xs">
                                     <dt class="font-bold text-rose-700 flex items-center gap-1">
-                                        <span>⚠️ Nombok Kas</span>
+                                        <span>⚠️ Kekurangan Pembayaran vs HPP</span>
                                     </dt>
                                     <dd class="font-extrabold text-rose-700">{{ rupiah($order->cash_deficit) }}</dd>
                                 </div>
@@ -484,7 +484,7 @@
                             <div class="flex justify-between"><span class="text-neutral-500">Belanja HPP</span><span class="font-medium text-neutral-700">{{ rupiah($order->total_cost) }}</span></div>
                             @if($order->is_cash_deficit)
                                 <div class="mt-1 flex justify-between text-rose-600 font-bold">
-                                    <span>⚠️ Nombok Kas Kantor</span>
+                                    <span>⚠️ Kekurangan Pembayaran vs HPP</span>
                                     <span>{{ rupiah($order->cash_deficit) }}</span>
                                 </div>
                             @elseif($order->amount_paid > 0 && $order->payment_status !== 'paid')

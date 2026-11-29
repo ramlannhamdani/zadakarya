@@ -137,7 +137,11 @@ petunjuk pemasangan selagi grafiknya belum ada.
 **Tidak boleh ada `removeChart` di mana pun.** Grafiknya buatan tangan; sekali terhapus
 harus dipasang ulang manual. Dijaga oleh `SpreadsheetScriptTest`.
 
-**Kartu dashboard spreadsheet mengikuti dashboard admin.** Kas Riil dihitung sebagai
+**Kartu dashboard spreadsheet mengikuti dashboard admin.** Talangan Kas =
+`max(0, -sum(reported_dp_vs_hpp))` seluruh pesanan selain dibatalkan: sisa DP positif
+mengurangi kekurangan negatif, termasuk HPP tanpa DP. Pesanan selesai tetap bernilai 0
+sesuai kolom Realisasi DP vs HPP. Jangan menjumlahkan `cash_deficit` per order untuk kartu ini.
+Kas Riil dihitung sebagai
 Uang di Tangan + Talangan Kas − Sisa Pinjaman. Enam belas kartu memakai sel kiri atas
 A/E/I/M dalam grid A:P. Rincian piutang dan WIP diikuti rekap Januari–Desember yang
 menggantikan tabel HPP, prive, dan tren sebelumnya. Penerimaan rekap berasal dari

@@ -97,7 +97,7 @@ class DashboardFinancialOverviewTest extends TestCase
 
         $list = route('admin.orders.index');
         $this->actingAs($this->admin)->get($list)->assertOk()
-            ->assertSee('-Rp 1.105.380')->assertSee('Nombok')->assertSee('Belum ditutup');
+            ->assertSee('-Rp 1.105.380')->assertSee('DP Kurang')->assertSee('Belum ditutup');
         $before = $this->get(route('admin.dashboard'))->assertOk()->viewData('financials');
         $this->assertSame(-1105380, $before['current_cash_balance']);
         $this->assertSame(1105380, $before['total_cash_advances']);
@@ -145,7 +145,7 @@ class DashboardFinancialOverviewTest extends TestCase
         $this->assertSame(0, $response->viewData('wipOrders')->first()['progress_pct']);
     }
 
-    public function test_cash_advances_sum_shortfalls_per_active_unpaid_order(): void
+    public function test_cash_advances_net_positive_and_negative_reported_dp_positions(): void
     {
         foreach ([3500000, 1005000, 507500, -8453019, -3067800] as $position) {
             $order = $this->order(['grand_total' => 20000000]);
@@ -155,7 +155,7 @@ class DashboardFinancialOverviewTest extends TestCase
         }
 
         $dashboard = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk();
-        $this->assertSame(11520819, $dashboard->viewData('financials')['total_cash_advances']);
+        $this->assertSame(6508319, $dashboard->viewData('financials')['total_cash_advances']);
         $this->assertSame(-6508319, $dashboard->viewData('financials')['current_cash_balance']);
         $this->assertSame(2, $dashboard->viewData('financials')['deficit_orders_count']);
 
@@ -163,7 +163,7 @@ class DashboardFinancialOverviewTest extends TestCase
         $surplus->payments()->create(['amount' => 7000000, 'type' => Payment::TYPE_DP, 'payment_date' => today(), 'method' => 'cash']);
         $surplus->refreshPaymentStatus();
         $dashboard = $this->get(route('admin.dashboard'))->assertOk();
-        $this->assertSame(11520819, $dashboard->viewData('financials')['total_cash_advances']);
+        $this->assertSame(0, $dashboard->viewData('financials')['total_cash_advances']);
         $this->assertSame(491681, $dashboard->viewData('financials')['current_cash_balance']);
         $this->assertSame(2, $dashboard->viewData('financials')['deficit_orders_count']);
     }

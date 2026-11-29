@@ -106,18 +106,17 @@ class DashboardController extends Controller
         // Laba bersih operasional konveksi (Laba Kotor - Beban Konveksi)
         $netProfit = $grossProfit - $convectionExpensesTotal;
 
-        // Talangan mencatat kas yang sudah dipakai untuk menutup HPP tiap pesanan aktif.
+        // Surplus DP ikut menutup kekurangan HPP; talangan berasal dari saldo bersih kolom laporan.
         $totalCashAdvances = 0;
         $deficitOrdersCount = 0;
         try {
             if (Schema::hasTable('order_costs')) {
-                $activeUnsettled = Order::with('costs')
-                    ->where('status', 'active')
-                    ->where('payment_status', '!=', 'paid')
+                $reportedOrders = Order::with(['costs', 'payments'])
+                    ->where('status', '!=', 'cancelled')
                     ->get();
 
-                $totalCashAdvances = $activeUnsettled->sum('cash_deficit');
-                $deficitOrdersCount = $activeUnsettled->filter(fn ($order) => $order->cash_deficit > 0)->count();
+                $totalCashAdvances = max(0, -(int) $reportedOrders->sum('reported_dp_vs_hpp'));
+                $deficitOrdersCount = $reportedOrders->filter(fn ($order) => $order->status === 'active' && $order->reported_dp_vs_hpp < 0)->count();
             }
         } catch (\Throwable) {
             $totalCashAdvances = 0;

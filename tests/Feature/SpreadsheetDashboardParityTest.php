@@ -105,6 +105,44 @@ class SpreadsheetDashboardParityTest extends TestCase
         $this->assertSame($response->viewData('personalExpensesList')->pluck('reference_no')->all(), array_column($sheet['personal_expenses'], 'reference_no'));
     }
 
+    public function test_cash_advances_net_surplus_and_shortfall_including_orders_without_dp(): void
+    {
+        $customer = Customer::create(['name' => 'Uji Talangan Bersih']);
+        foreach ([
+            ['SURPLUS', 'active', 3000000, 1000000],
+            ['MINUS', 'active', 1000000, 4000000],
+            ['TANPA-DP', 'active', 0, 1000000],
+            ['SELESAI', 'completed', 0, 9000000],
+            ['BATAL', 'cancelled', 0, 9000000],
+        ] as [$number, $status, $dp, $hpp]) {
+            $order = Order::create(['order_number' => $number, 'customer_id' => $customer->id,
+                'name' => $number, 'status' => $status, 'grand_total' => 10000000, 'subtotal' => 10000000]);
+            if ($dp > 0) {
+                $order->payments()->create(['type' => Payment::TYPE_DP, 'amount' => $dp, 'payment_date' => today(), 'method' => 'cash']);
+            }
+            if ($number === 'MINUS') {
+                // Pelunasan parsial tidak mengubah kolom Realisasi DP vs HPP.
+                $order->payments()->create(['type' => Payment::TYPE_SETTLEMENT, 'amount' => 500000, 'payment_date' => today(), 'method' => 'cash']);
+            }
+            $order->refreshPaymentStatus();
+            $order->costs()->create(['category' => 'fabric', 'description' => 'HPP', 'amount' => $hpp, 'spent_at' => today()]);
+        }
+
+        $sheet = $this->spreadsheet($this->payload(), ['rebuild' => true]);
+        $this->assertSame(2000000, $sheet['financials']['total_cash_advances']);
+        $this->assertMatchesAdmin($sheet);
+        $response = $this->actingAs($this->admin)->get(route('admin.orders.index', ['cash_status' => 'deficit']))->assertOk();
+        $response->assertSee('MINUS')->assertSee('TANPA-DP')->assertDontSee('SURPLUS')->assertDontSee('Nombok');
+        $this->assertSame(2, $response->viewData('deficitCount'));
+
+        $surplus = Order::where('order_number', 'SURPLUS')->firstOrFail();
+        $surplus->payments()->create(['type' => Payment::TYPE_DP, 'amount' => 3000000, 'payment_date' => today(), 'method' => 'cash']);
+        $surplus->refreshPaymentStatus();
+        $sheet = $this->spreadsheet($this->payload());
+        $this->assertSame(0, $sheet['financials']['total_cash_advances']);
+        $this->assertMatchesAdmin($sheet);
+    }
+
     public function test_all_metrics_match_admin_after_sync_and_rebuild(): void
     {
         $this->seedOverview();

@@ -85,7 +85,7 @@
             @if(($deficitCount ?? 0) > 0)
             <a href="{{ route('admin.orders.index', ['cash_status' => 'deficit']) }}"
                class="px-3 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 {{ $cashStatus === 'deficit' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-700 hover:bg-amber-100' }}">
-                <span>⚠️ Nombok Kas</span>
+                <span>⚠️ Realisasi DP vs HPP</span>
                 <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ $cashStatus === 'deficit' ? 'bg-white text-amber-700' : 'bg-amber-200 text-amber-900' }} font-bold">{{ $deficitCount }}</span>
             </a>
             @endif
@@ -133,7 +133,7 @@
                     <th class="py-3.5 px-3.5 sm:px-5 font-normal">PRODUK</th>
                     <th class="py-3.5 px-3.5 sm:px-5 font-normal text-right">TOTAL</th>
                     <th class="py-3.5 px-3.5 sm:px-5 font-normal text-center">PEMBAYARAN</th>
-                    <th class="py-3.5 px-3.5 sm:px-5 font-normal text-center">DANA MASUK VS HPP</th>
+                    <th class="py-3.5 px-3.5 sm:px-5 font-normal text-center">REALISASI DP VS HPP</th>
                     <th class="py-3.5 px-3.5 sm:px-5 font-normal">TAHAP</th>
                     <th class="py-3.5 px-3.5 sm:px-5 font-normal text-center">DEADLINE</th>
                     <th class="py-3.5 px-3.5 sm:px-5 font-normal text-center">STATUS</th>

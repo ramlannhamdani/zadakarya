@@ -12,7 +12,7 @@
  * yang ada di aplikasi — penyebab paling sering tampilan sheet terlihat lama.
  * Naikkan setiap kali berkas ini diubah.
  */
-var SCRIPT_VERSION = '2026-11-18.01';
+var SCRIPT_VERSION = '2026-11-29.01';
 
 /**
  * Tinggi baris data di seluruh tab. Baris judul, banner, dan kartu KPI punya
@@ -374,7 +374,7 @@ function calculateDashboardData(source, today) {
     var status = row[13] === 'Selesai' ? 'completed' : (row[13] === 'Dibatalkan' ? 'cancelled' : 'active');
     var paid = row[20] !== '' && row[20] !== undefined ? num(row[20]) : num(row[7]) + num(row[8]);
     return {id: num(String(row[15] || '').replace('ORD-', '')), order_number: row[1], customer: row[2] || 'Pelanggan',
-      status: status, total: num(row[6]), paid: paid, cost: num(row[9]), remaining: Math.max(0, num(row[6]) - paid),
+      dp_position: num(row[12]), status: status, total: num(row[6]), paid: paid, cost: num(row[9]), remaining: Math.max(0, num(row[6]) - paid),
       deadline: dashboardDate(row[16]), created_at: String(row[19] || dashboardDate(row[0])),
       progress_pct: num(row[18]), stage_name: row[17] || '', payment_status: row[21] || (num(row[11]) > 0 ? 'partial' : 'paid')};
   });
@@ -393,7 +393,7 @@ function calculateDashboardData(source, today) {
   var f = {};
   f.current_cash_balance = sum(cash, function(row) { return num(row[5]) - num(row[6]); });
   var activeUnpaid = active.filter(function(order) { return order.payment_status !== 'paid'; });
-  f.total_cash_advances = sum(activeUnpaid, function(order) { return Math.max(0, order.cost - order.paid); });
+  f.total_cash_advances = Math.max(0, -sum(included, function(order) { return order.dp_position; }));
   f.total_active_debt = sum(source.loans.filter(function(row) { return row[10] && row[7] !== 'Lunas'; }), function(row) { return num(row[5]); });
   f.real_cash_balance = f.current_cash_balance + f.total_cash_advances - f.total_active_debt;
   f.this_month_cash_inflow = sum(monthCash, function(row) { return num(row[5]); });
@@ -627,7 +627,7 @@ function refreshDashboard(ss, day) {
     });
   });
   var details = [
-    ['Saldo Arus Kas', 'Kas yang dipakai untuk menutup HPP pesanan aktif', 'Sisa pokok pinjaman pihak luar', 'Uang di Tangan + Talangan Kas − Sisa Pinjaman'],
+    ['Saldo Arus Kas', 'Kekurangan bersih total Realisasi DP vs HPP (plus mengurangi minus)', 'Sisa pokok pinjaman pihak luar', 'Uang di Tangan + Talangan Kas − Sisa Pinjaman'],
     ['Pembayaran pelanggan + pinjaman', 'HPP + ops + prive + cicilan', 'Pesanan selesai, belum lunas', 'Sisa tagihan pesanan aktif'],
     ['Seluruh pesanan selain dibatalkan', 'HPP: ' + dashboardRupiah(f.total_hpp) + '\nOps. Konveksi: ' + dashboardRupiah(f.convection_expenses_total),
       'Margin: ' + f.profit_margin_pct + '%\nLaba kotor: ' + dashboardRupiah(f.gross_profit), 'Prive: ' + dashboardRupiah(f.personal_expenses_total) + '\nSisa laba ditahan untuk usaha'],
@@ -741,14 +741,14 @@ function setupDataOrderSheet(sheet) {
   sheet.getRange(4, 6, rows, 7).setNumberFormat('"Rp"#,##0');
   // Estimasi laba bisa minus kalau HPP melampaui nilai order.
   sheet.getRange(4, 11, rows, 1).setNumberFormat('"Rp"#,##0;[Red]-"Rp"#,##0');
-  // Realisasi DP vs HPP: Positif (+) Hijau = Aman tercover DP, Negatif (-) Merah = Nombok kas
+  // Realisasi DP vs HPP: Positif (+) Hijau = Aman tercover DP, Negatif (-) Merah = DP kurang
   sheet.getRange(4, 13, rows, 1).setNumberFormat('+"Rp"#,##0;[Red]-"Rp"#,##0;"Rp"0');
   sheet.getRange(4, 14, rows, 1).setHorizontalAlignment('center').setWrap(false); // Status
   sheet.getRange(4, 15, rows, 1).setWrap(true); // Catatan
 
   applyRowStripes(sheet, 16);
 
-  // Sorotan visual: Realisasi DP vs HPP (> 0 hijau/aman, < 0 merah/nombok), dan Status jika Selesai
+  // Sorotan visual: Realisasi DP vs HPP (> 0 hijau/aman, < 0 merah/DP kurang), dan Status jika Selesai
   try {
     var dpHppRange = sheet.getRange(4, 13, rows, 1);
     var statusRange = sheet.getRange(4, 14, rows, 1);

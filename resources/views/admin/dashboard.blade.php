@@ -71,7 +71,7 @@
                 </div>
             </div>
 
-            <!-- 2. TALANGAN KAS (NOMBOK DP) -->
+            <!-- 2. TALANGAN KAS -->
             <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
                 <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
                     <div class="flex items-center gap-1.5">
@@ -83,17 +83,18 @@
                     <div class="text-lg xl:text-2xl font-black tabular-nums break-words {{ $financials['total_cash_advances'] > 0 ? 'text-rose-600' : 'text-slate-900' }} tracking-tight">
                         {{ rupiah($financials['total_cash_advances']) }}
                     </div>
-                    <div class="mt-2 text-[11px] text-slate-500 flex items-center justify-between">
+                    <div class="mt-2 text-[11px] text-slate-500 flex flex-wrap gap-2 items-center justify-between">
                         @if($financials['deficit_orders_count'] > 0)
                             <a href="{{ route('admin.orders.index', ['cash_status' => 'deficit']) }}" class="text-rose-600 font-semibold hover:underline flex items-center gap-1">
-                                <span>{{ $financials['deficit_orders_count'] }} Order Nombok</span>
+                                <span>{{ $financials['deficit_orders_count'] }} Order DP Kurang</span>
                                 <i class="fa-solid fa-chevron-right text-[8px]"></i>
                             </a>
                         @else
-                            <span class="text-emerald-600 font-semibold">Kas Aman (Rp0 Nombok)</span>
+                            <span class="text-emerald-600 font-semibold">Tidak Ada DP Kurang</span>
                         @endif
-                        <span class="text-slate-400 font-mono text-[10px]">Talangan Kas (Nombok)</span>
+                        <span class="text-slate-400 font-mono text-[10px]">Realisasi DP vs HPP</span>
                     </div>
+                    <p class="mt-2 text-[11px] text-slate-500">Total DP kurang dikurangi sisa DP seluruh order; minimum Rp0.</p>
                 </div>
             </div>
 
@@ -709,7 +710,7 @@
                     @if(($actionRequired['cash_deficits'] ?? 0) > 0)
                     <a href="{{ route('admin.orders.index', ['cash_status' => 'deficit']) }}" class="p-3 rounded-xl bg-rose-50/60 hover:bg-rose-100/60 transition-colors block text-xs">
                         <div class="flex items-center justify-between">
-                            <span class="font-semibold text-rose-800">{{ $actionRequired['cash_deficits'] }} order nombok kas</span>
+                            <span class="font-semibold text-rose-800">{{ $actionRequired['cash_deficits'] }} order DP kurang</span>
                             <span class="font-bold text-rose-700 font-mono">{{ rupiah($actionRequired['cash_deficits_amount'] ?? 0) }}</span>
                         </div>
                     </a>

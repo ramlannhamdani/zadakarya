@@ -27,8 +27,7 @@ class OrderController extends Controller
         try {
             if (Schema::hasTable('order_costs')) {
                 $deficitCount = Order::where('status', 'active')
-                    ->where('payment_status', '!=', 'paid')
-                    ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM order_costs WHERE order_costs.order_id = orders.id) > orders.amount_paid')
+                    ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM order_costs WHERE order_costs.order_id = orders.id) > (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.order_id = orders.id AND payments.type = ?)', [Payment::TYPE_DP])
                     ->count();
             }
         } catch (\Throwable) {
@@ -43,8 +42,7 @@ class OrderController extends Controller
             ->when(! $filter && in_array($status, ['active', 'completed', 'cancelled']), fn ($q) => $q->where('status', $status))
             ->when($cashStatus === 'deficit', function ($q) {
                 $q->where('status', 'active')
-                    ->where('payment_status', '!=', 'paid')
-                    ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM order_costs WHERE order_costs.order_id = orders.id) > orders.amount_paid');
+                    ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM order_costs WHERE order_costs.order_id = orders.id) > (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.order_id = orders.id AND payments.type = ?)', [Payment::TYPE_DP]);
             })
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = '%'.$request->q.'%';
