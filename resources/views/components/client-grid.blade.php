@@ -11,8 +11,8 @@
                 <div class="flex h-full flex-col items-center rounded-2xl border border-line bg-white px-4 py-6 text-center sm:px-5 sm:py-8">
             @endif
                     <div class="flex h-24 w-full items-center justify-center sm:h-28">
-                        <img src="{{ asset('storage/'.$client->logo_path) }}" alt="Logo {{ $client->name }}" loading="lazy"
-                             class="max-h-full w-auto max-w-full object-contain">
+                        <img src="{{ \App\Support\ClientLogo::url($client->logo_path) }}" alt="Logo {{ $client->name }}" loading="lazy"
+                             class="h-full w-full object-contain">
                     </div>
                     <p class="mt-5 w-full break-words border-t border-line pt-4 text-xs font-semibold leading-relaxed text-ink sm:text-sm">{{ $client->name }}</p>
             @if($client->website_url)
