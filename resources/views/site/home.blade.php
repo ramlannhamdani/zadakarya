@@ -399,18 +399,9 @@
 @if($clients->isNotEmpty())
 <section id="klien" aria-labelledby="clients-heading" class="scroll-mt-28 border-y border-line bg-white">
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div class="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
-            <div>
-                <p class="mb-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-600 sm:text-xs">
-                    <span class="h-px w-8 bg-brand-600" aria-hidden="true"></span>
-                    Dipercaya Berbagai Instansi &amp; Brand
-                </p>
-                <h2 id="clients-heading" class="text-4xl font-extrabold leading-[1.12] tracking-tight text-ink sm:text-5xl">Klien kami.<br><span class="text-brand-600">Kebanggaan kami.</span></h2>
-            </div>
-            <div class="max-w-lg lg:pb-1">
-                <p class="text-base leading-relaxed text-muted sm:text-lg">Instansi, perusahaan, dan komunitas ini telah mempercayakan produksi pakaian custom kepada Zada Karya.</p>
-                <p class="mt-3 text-sm font-semibold text-ink">Setiap logo, sebuah kepercayaan yang kami jaga.</p>
-            </div>
+        <div class="max-w-2xl">
+            <h2 id="clients-heading" class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Klien Kami</h2>
+            <p class="mt-4 text-base leading-relaxed text-muted">Beberapa instansi, perusahaan, dan komunitas yang pernah memesan di Zada Karya.</p>
         </div>
 
         <x-client-grid :clients="$clients" class="mt-10 sm:mt-12" />
