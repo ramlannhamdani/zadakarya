@@ -113,50 +113,6 @@ Alpine.data('mediaPicker', ({ pickerUrl, uploadUrl, csrf, multiple = false }) =>
     },
 }));
 
-// Carousel logo klien: menggeser track satu layar penuh per klik dan
-// menghitung jumlah halaman dari lebar konten dibanding lebar terlihat.
-Alpine.data('clientCarousel', () => ({
-    page: 0,
-    pages: 1,
-
-    measure() {
-        const track = this.$refs.track;
-        if (! track) return;
-
-        const count = () => {
-            // ceil, bukan round: sisa satu logo pun tetap satu halaman tambahan.
-            // Toleransi 0.02 mencegah halaman kosong akibat pembulatan sub-piksel.
-            this.pages = Math.max(1, Math.ceil(track.scrollWidth / track.clientWidth - 0.02));
-            this.sync();
-        };
-
-        count();
-
-        // Lebar final baru pasti setelah font & gambar selesai dimuat,
-        // dan jumlah logo per layar berubah mengikuti breakpoint.
-        window.addEventListener('load', count);
-        window.addEventListener('resize', count);
-    },
-
-    sync() {
-        const track = this.$refs.track;
-        if (! track || ! track.clientWidth) return;
-
-        this.page = Math.min(this.pages - 1, Math.round(track.scrollLeft / track.clientWidth));
-    },
-
-    go(index) {
-        const track = this.$refs.track;
-        if (! track) return;
-
-        track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
-        this.page = index;
-    },
-
-    prev() { this.go(Math.max(0, this.page - 1)); },
-    next() { this.go(Math.min(this.pages - 1, this.page + 1)); },
-}));
-
 // Scroll reveal: elemen [data-reveal] muncul saat masuk viewport; anak
 // [data-reveal-stagger] muncul berurutan (70ms per item, diulang tiap 6).
 const initReveal = () => {

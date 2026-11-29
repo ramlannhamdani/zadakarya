@@ -395,19 +395,25 @@
 </section>
 @endif
 
-{{-- Klien / Dipercaya oleh — ditaruh di blok bukti sosial (setelah Portfolio,
-     sebelum Testimoni) supaya tidak berdempetan dengan bar statistik hero. --}}
+{{-- Seluruh klien terlihat sekaligus agar bukti kepercayaan tidak tersembunyi di carousel. --}}
 @if($clients->isNotEmpty())
-{{-- Putih supaya terpisah jelas dari section Portfolio (atas) dan Testimoni (bawah) yang keduanya krem --}}
-<section class="border-y border-line bg-white">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div class="mx-auto max-w-2xl text-center" data-reveal>
-            <p class="text-[11px] font-bold uppercase tracking-[0.28em] text-warm-600 sm:text-xs">Klien Kami</p>
-            <h2 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">Dipercaya Berbagai Instansi &amp; Brand</h2>
-            <p class="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-neutral-600 sm:text-base">Terima kasih kepada instansi, perusahaan, komunitas, dan brand yang telah mempercayakan kebutuhan produksinya kepada kami.</p>
+<section id="klien" aria-labelledby="clients-heading" class="scroll-mt-28 border-y border-line bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div class="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
+            <div>
+                <p class="mb-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-600 sm:text-xs">
+                    <span class="h-px w-8 bg-brand-600" aria-hidden="true"></span>
+                    Dipercaya Berbagai Instansi &amp; Brand
+                </p>
+                <h2 id="clients-heading" class="text-4xl font-extrabold leading-[1.12] tracking-tight text-ink sm:text-5xl">Klien kami.<br><span class="text-brand-600">Kebanggaan kami.</span></h2>
+            </div>
+            <div class="max-w-lg lg:pb-1">
+                <p class="text-base leading-relaxed text-muted sm:text-lg">Instansi, perusahaan, dan komunitas ini telah mempercayakan produksi pakaian custom kepada Zada Karya.</p>
+                <p class="mt-3 text-sm font-semibold text-ink">Setiap logo, sebuah kepercayaan yang kami jaga.</p>
+            </div>
         </div>
 
-        <x-client-carousel :clients="$clients" class="mt-12" />
+        <x-client-grid :clients="$clients" class="mt-10 sm:mt-12" />
     </div>
 </section>
 @endif
